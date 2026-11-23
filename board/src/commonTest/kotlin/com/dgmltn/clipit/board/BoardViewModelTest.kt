@@ -101,14 +101,24 @@ class BoardViewModelTest {
     }
 
     @Test
-    fun holdingAPadLoopsItUntilItIsLetGo() = runTest {
+    fun holdingAPadLoopsItAndLettingGoStopsItAtOnce() = runTest {
         val board = board()
 
         board.onPadHold(airhorn.id)
         assertTrue(player.playing.value.getValue(airhorn.id).looping)
 
         board.onPadRelease(airhorn.id)
-        assertEquals(listOf(airhorn.id), player.endedLoops)
+        assertEquals(emptySet(), playing())
+    }
+
+    @Test
+    fun liftingTheFingerAfterATapLetsThePadPlayOn() = runTest {
+        val board = board()
+        board.onPadClick(airhorn.id)
+
+        board.onPadRelease(airhorn.id)
+
+        assertEquals(setOf("airhorn"), playing())
     }
 
     @Test
@@ -165,7 +175,6 @@ private class Board(vararg clips: Clip) : ClipRepository {
 
 private class RecordingPlayer : SoundPlayer {
     private val mutablePlaying = MutableStateFlow(persistentMapOf<ClipId, Playback>())
-    val endedLoops = mutableListOf<ClipId>()
 
     override val playing: StateFlow<ImmutableMap<ClipId, Playback>> = mutablePlaying
 
@@ -178,10 +187,6 @@ private class RecordingPlayer : SoundPlayer {
         mutablePlaying.update {
             it.put(id, Playback(TimeSource.Monotonic.markNow(), trim.length, looping = loop))
         }
-    }
-
-    override fun endLoop(id: ClipId) {
-        endedLoops += id
     }
 
     override fun stop(id: ClipId) {

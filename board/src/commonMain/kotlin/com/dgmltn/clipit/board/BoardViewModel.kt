@@ -63,9 +63,9 @@ class BoardViewModel(
         if (!editing) play(id, loop = true)
     }
 
-    /** Letting go ends the loop: the sound plays out and stops. */
+    /** Letting go of a held pad cuts its sound off. A pad that was only tapped plays on. */
     fun onPadRelease(id: ClipId) {
-        player.endLoop(id)
+        if (player.playing.value[id]?.looping == true) player.stop(id)
     }
 
     private fun play(

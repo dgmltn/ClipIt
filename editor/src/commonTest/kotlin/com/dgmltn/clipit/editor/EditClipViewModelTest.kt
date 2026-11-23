@@ -316,8 +316,6 @@ private class FakePlayer : SoundPlayer {
         mutablePlaying.update { it.put(id, Playback(TimeSource.Monotonic.markNow(), trim.length)) }
     }
 
-    override fun endLoop(id: ClipId) = Unit
-
     override fun stop(id: ClipId) {
         mutablePlaying.update { it.remove(id) }
     }

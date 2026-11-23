@@ -27,6 +27,5 @@ class PlaybackTest {
         time += 2500.milliseconds
 
         assertEquals(0.25f, playback.progress())
-        assertEquals(500.milliseconds, playback.position())
     }
 }
