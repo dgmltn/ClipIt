@@ -1,0 +1,14 @@
+.gradle/
+build/
+.kotlin/
+local.properties
+gradle/gradle-daemon-jvm.properties
+.idea/
+*.iml
+.DS_Store
+hs_err_pid*.log
+# Claude Code session state; the project's settings and hooks are shared
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+.superpowers/

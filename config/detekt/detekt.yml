@@ -1,0 +1,25 @@
+complexity:
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    active: false
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][_A-Za-z0-9]*'
+style:
+  LoopWithTooManyJumpStatements:
+    active: false
+  MagicNumber:
+    active: false
+  # ktfmt owns line length; what it can't wrap is a URL or a string.
+  MaxLineLength:
+    active: false
+  ReturnCount:
+    active: false
+Compose:
+  CompositionLocalAllowlist:
+    allowedCompositionLocals: LocalClipItTypography

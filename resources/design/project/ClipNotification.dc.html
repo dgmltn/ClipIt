@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clip recorded notification</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #F4F1EC; color: #1A1714; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="margin-top: 56px; height: 219px; background: #2A2724; display: flex; align-items: center; justify-content: center">
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="#F4F1EC" opacity="0.7" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+  </div>
+  <div style="padding: 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <span style="height: 18px; width: 82%; border-radius: 9px; background: #D9D3CA"></span>
+    <span style="height: 14px; width: 46%; border-radius: 7px; background: #E6E1D9"></span>
+  </div>
+  <div style="padding: 8px 16px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; gap: 12px">
+      <span style="width: 120px; height: 68px; border-radius: 12px; background: #D9D3CA; flex-shrink: 0"></span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 4px">
+        <span style="height: 14px; width: 90%; border-radius: 7px; background: #D9D3CA"></span>
+        <span style="height: 12px; width: 55%; border-radius: 6px; background: #E6E1D9"></span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 12px">
+      <span style="width: 120px; height: 68px; border-radius: 12px; background: #D9D3CA; flex-shrink: 0"></span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 4px">
+        <span style="height: 14px; width: 78%; border-radius: 7px; background: #D9D3CA"></span>
+        <span style="height: 12px; width: 40%; border-radius: 6px; background: #E6E1D9"></span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 12px">
+      <span style="width: 120px; height: 68px; border-radius: 12px; background: #D9D3CA; flex-shrink: 0"></span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 4px">
+        <span style="height: 14px; width: 86%; border-radius: 7px; background: #D9D3CA"></span>
+        <span style="height: 12px; width: 50%; border-radius: 6px; background: #E6E1D9"></span>
+      </div>
+    </div>
+  </div>
+  <div role="status" style="position: absolute; left: 8px; right: 8px; top: 12px; box-sizing: border-box; padding: 16px 16px 4px; border-radius: 28px; background: #FBF8F3; box-shadow: 0 8px 28px rgba(18,17,16,0.3); display: flex; flex-direction: column; gap: 8px">
+    <a href="Trim.dc.html" style="display: flex; flex-direction: column; gap: 8px; color: #1A1714">
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: #6B635A">
+        <span style="width: 20px; height: 20px; border-radius: 10px; background: #1C1A18; display: flex; align-items: center; justify-content: center">
+          <span style="width: 8px; height: 8px; border-radius: 4px; background: #FF6B4A"></span>
+        </span>
+        <span style="font-weight: 600; color: #1A1714">ClipIt</span>
+        <span>now</span>
+      </span>
+      <span style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 16px; font-weight: 600; line-height: 22px">Clip recorded</span>
+        <span style="font-size: 14px; line-height: 20px; color: #4A443D">0:07 captured. Tap to trim and save.</span>
+      </span>
+    </a>
+    <div style="display: flex; gap: 8px; margin-left: -12px">
+      <a href="Trim.dc.html" style="height: 44px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: #B3411F">Trim</a>
+      <a href="Main.dc.html" style="height: 44px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: #B3411F">Discard</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<resources>
+    <string name="recorder_channel_capture">Capture</string>
+    <string name="recorder_capturing_device">Capturing device audio</string>
+    <string name="recorder_recording_mic">Recording microphone</string>
+    <string name="recorder_end_session">End session</string>
+    <string name="recorder_channel_clips">Recorded clips</string>
+    <string name="recorder_clip_recorded">Clip recorded</string>
+    <string name="recorder_clip_captured">%1$s captured. Tap to trim and save.</string>
+    <string name="recorder_action_trim">Trim</string>
+    <string name="recorder_action_discard">Discard</string>
+</resources>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit clip</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,input{font-family:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #121110; color: #F2EEE8; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="padding: 28px 24px 0; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 4px; margin-left: -12px">
+      <a href="TrimDiscard.dc.html" aria-label="Discard clip" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2EEE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </a>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px; font-weight: 600; letter-spacing: -0.02em; line-height: 40px">Edit clip</h1>
+    </div>
+  </header>
+  <main style="flex: 1; padding: 20px 16px 20px; display: flex; flex-direction: column; justify-content: space-between">
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <div role="img" aria-label="Waveform with trim handles from 1.2 seconds to 4.8 seconds" style="position: relative; height: 200px; border-radius: 24px; background: #1C1A18; overflow: hidden">
+        <div style="position: absolute; inset: 0; display: flex; align-items: center">
+          <sc-for list="{{bars}}" as="b" hint-placeholder-count="56">
+            <span style="flex: 1; min-width: 0; margin: 0 1px; border-radius: 2px; height: {{b.h}}%; background: {{b.color}}"></span>
+          </sc-for>
+        </div>
+        <span style="position: absolute; top: 0; bottom: 0; left: calc(17.857% - 1px); width: 2px; background: #F2B8A0"></span>
+        <span style="position: absolute; top: 0; bottom: 0; left: calc(71.43% - 1px); width: 2px; background: #F2B8A0"></span>
+        <span style="position: absolute; top: 20px; bottom: 20px; left: calc(17.857% - 14px); width: 14px; border-radius: 7px 0 0 7px; background: #F2B8A0; display: flex; align-items: center; justify-content: center">
+          <span style="width: 2px; height: 20px; border-radius: 1px; background: #1A1714"></span>
+        </span>
+        <span style="position: absolute; top: 20px; bottom: 20px; left: 71.43%; width: 14px; border-radius: 0 7px 7px 0; background: #F2B8A0; display: flex; align-items: center; justify-content: center">
+          <span style="width: 2px; height: 20px; border-radius: 1px; background: #1A1714"></span>
+        </span>
+        <span style="position: absolute; top: 0; bottom: 0; left: 44%; width: 2px; background: #F2EEE8"></span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 14px; font-variant-numeric: tabular-nums">
+        <span style="color: #A39C92">In <span style="color: #F2EEE8; font-weight: 600">0:01.2</span></span>
+        <span style="padding: 4px 12px; border-radius: 12px; background: #3D352D; font-weight: 600">3.6 s</span>
+        <span style="color: #A39C92">Out <span style="color: #F2EEE8; font-weight: 600">0:04.8</span></span>
+      </div>
+    </section>
+    <section style="display: flex; align-items: center; gap: 16px">
+      <button aria-label="Preview trimmed clip" style="width: 56px; height: 56px; border: 0; border-radius: 28px; background: #F2EEE8; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#121110" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+      </button>
+      <button style="height: 48px; padding: 0 20px; border: 0; border-radius: 24px; background: #1C1A18; color: #F2EEE8; font-size: 14px; font-weight: 500">Reset trim</button>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="clip-name" style="font-size: 13px; font-weight: 500; color: #A39C92; padding-left: 4px">Name</label>
+        <input id="clip-name" type="text" value="Clip 1" style="height: 56px; box-sizing: border-box; border: 0; border-radius: 16px; background: #1C1A18; color: #F2EEE8; font-size: 17px; font-weight: 500; padding: 0 20px; outline: none">
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px">
+        <button aria-label="Peach" aria-pressed="true" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: #F2B8A0; box-shadow: 0 0 0 3px #121110, 0 0 0 5px #F2EEE8"></button>
+        <button aria-label="Sand" aria-pressed="false" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: #E8D08A"></button>
+        <button aria-label="Sage" aria-pressed="false" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: #A9D6A0"></button>
+        <button aria-label="Teal" aria-pressed="false" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: #8FCFD0"></button>
+        <button aria-label="Periwinkle" aria-pressed="false" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: #A9B8EE"></button>
+        <button aria-label="Orchid" aria-pressed="false" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: #D9A9E0"></button>
+      </div>
+      <a href="Main.dc.html" style="height: 56px; border-radius: 28px; background: #F2EEE8; color: #121110; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">Save to board</a>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const n = 56;
+    const bars = [];
+    for (let i = 0; i < n; i++) {
+      const wave = Math.abs(Math.sin(i * 0.55 + 1) * Math.cos(i * 0.21));
+      const env = 0.35 + 0.65 * Math.exp(-Math.pow((i - 24) / 20, 2));
+      const h = Math.round(10 + wave * env * 82);
+      const inside = i >= 10 && i < 40;
+      bars.push({ h, color: inside ? '#F2EEE8' : '#5A524A' });
+    }
+    return { bars };
+  }
+}
+</script>
+</body>
+</html>
