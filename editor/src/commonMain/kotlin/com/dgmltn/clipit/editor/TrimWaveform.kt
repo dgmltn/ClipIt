@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -83,8 +85,13 @@ fun TrimWaveform(
                 .height(200.dp)
                 .clip(RoundedCornerShape(24.dp))
                 .background(ClipItColors.Surface)
-                // The start handle sits where Android's back gesture begins.
-                .systemGestureExclusion()
+                // The handles sit where Android's back gesture begins. The gesture starts in the
+                // margin beside the card, so the band it is switched off in runs edge to edge.
+                .systemGestureExclusion { coordinates ->
+                    val left = coordinates.positionInRoot().x
+                    val screenWidth = coordinates.findRootCoordinates().size.width
+                    Rect(-left, 0f, screenWidth - left, coordinates.size.height.toFloat())
+                }
                 .semantics {
                     contentDescription =
                         "Waveform, trimmed from ${trim.start.formatSecondsTenths()} to ${trim.end.formatSecondsTenths()}"
