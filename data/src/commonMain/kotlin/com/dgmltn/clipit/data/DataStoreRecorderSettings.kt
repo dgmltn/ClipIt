@@ -22,8 +22,8 @@ class DataStoreRecorderSettings(private val store: DataStore<Preferences>) : Rec
             }
             .distinctUntilChanged()
 
-    override val floatingControl: Flow<Boolean> =
-        store.data.map { it[FloatingControl] ?: false }.distinctUntilChanged()
+    override val floatingControlOffered: Flow<Boolean> =
+        store.data.map { it[FloatingControlOffered] ?: false }.distinctUntilChanged()
 
     override val floatingControlPosition: Flow<OverlayPosition?> =
         store.data
@@ -38,8 +38,8 @@ class DataStoreRecorderSettings(private val store: DataStore<Preferences>) : Rec
         store.edit { it[Source] = source.storedName() }
     }
 
-    override suspend fun setFloatingControl(enabled: Boolean) {
-        store.edit { it[FloatingControl] = enabled }
+    override suspend fun setFloatingControlOffered() {
+        store.edit { it[FloatingControlOffered] = true }
     }
 
     override suspend fun setFloatingControlPosition(position: OverlayPosition) {
@@ -51,7 +51,7 @@ class DataStoreRecorderSettings(private val store: DataStore<Preferences>) : Rec
 
     private companion object {
         val Source = stringPreferencesKey("last_source")
-        val FloatingControl = booleanPreferencesKey("floating_control")
+        val FloatingControlOffered = booleanPreferencesKey("floating_control_offered")
         val OverlayX = intPreferencesKey("overlay_x")
         val OverlayY = intPreferencesKey("overlay_y")
     }

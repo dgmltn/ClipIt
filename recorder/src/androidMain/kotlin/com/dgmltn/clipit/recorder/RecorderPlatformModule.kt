@@ -14,6 +14,6 @@ val recorderPlatformModule: Module = module {
     single { DraftInbox() }
     single { ClipNotifier(androidContext(), get(), get(), get()) }
     single<Recorder> { get<RecorderEngine>() }
-    viewModel { NewClipViewModel(settings = get(), recorder = get()) }
-    viewModel { RecordingViewModel(recorder = get(), settings = get()) }
+    viewModel { NewClipViewModel(settings = get()) }
+    viewModel { RecordingViewModel(recorder = get()) }
 }

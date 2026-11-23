@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dgmltn.clipit.domain.CaptureSource
 import com.dgmltn.clipit.domain.Recorder
-import com.dgmltn.clipit.domain.RecorderSettings
 import com.dgmltn.clipit.domain.RecorderState
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -14,10 +13,8 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 @Immutable
 data class RecordingUiState(
@@ -26,53 +23,30 @@ data class RecordingUiState(
     val source: CaptureSource = CaptureSource.Device,
     val elapsed: Duration = Duration.ZERO,
     val levels: ImmutableList<Float> = persistentListOf(),
-    val floatingControl: Boolean = false,
 )
 
-class RecordingViewModel(
-    private val recorder: Recorder,
-    private val settings: RecorderSettings,
-) : ViewModel() {
+class RecordingViewModel(private val recorder: Recorder) : ViewModel() {
     val state: StateFlow<RecordingUiState> =
-        combine(recorder.state, settings.floatingControl) { recorder, floatingControl ->
+        recorder.state
+            .map { recorder ->
                 when (recorder) {
                     is RecorderState.Recording ->
                         RecordingUiState(
                             source = recorder.source,
                             elapsed = recorder.elapsed,
                             levels = recorder.levels,
-                            floatingControl = floatingControl,
                         )
-                    else -> RecordingUiState(recording = false, floatingControl = floatingControl)
+                    else -> RecordingUiState(recording = false)
                 }
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), RecordingUiState())
 
-    fun onFloatingControlChange(enabled: Boolean) {
-        viewModelScope.launch { settings.setFloatingControl(enabled) }
-    }
-
     fun onStop() {
-        endTake { recorder.stopClip() }
+        recorder.stopClip()
     }
 
+    /** Also what leaving the screen does: nothing else in the app could stop the take. */
     fun onDiscard() {
-        endTake { recorder.discardClip() }
-    }
-
-    /**
-     * Leaving the screen. With the floating control the take carries on under it; without it
-     * nothing else could stop the take, so it is thrown away.
-     */
-    fun onLeave() {
-        viewModelScope.launch { if (!settings.floatingControl.first()) recorder.discardClip() }
-    }
-
-    /** Ends the take, and the session with it unless the floating control can start another. */
-    private fun endTake(end: () -> Unit) {
-        viewModelScope.launch {
-            end()
-            if (!settings.floatingControl.first()) recorder.endSession()
-        }
+        recorder.discardClip()
     }
 }

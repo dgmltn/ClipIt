@@ -23,7 +23,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
-/** Asks before something that cannot be undone. [confirm] is drawn in the destructive color. */
+/**
+ * Asks before going ahead. [confirm] is drawn in the destructive color unless [destructive] is
+ * turned off.
+ */
 @Composable
 fun ConfirmDialog(
     title: String,
@@ -32,9 +35,18 @@ fun ConfirmDialog(
     confirm: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
+    destructive: Boolean = true,
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        ConfirmDialogContent(title, body, dismiss, confirm, onDismiss, onConfirm)
+        ConfirmDialogContent(
+            title = title,
+            body = body,
+            dismiss = dismiss,
+            confirm = confirm,
+            onDismiss = onDismiss,
+            onConfirm = onConfirm,
+            destructive = destructive,
+        )
     }
 }
 
@@ -47,6 +59,7 @@ fun ConfirmDialogContent(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
+    destructive: Boolean = true,
 ) {
     Column(
         modifier =
@@ -64,7 +77,11 @@ fun ConfirmDialogContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
             DialogAction(dismiss, ClipItColors.Text, onDismiss)
-            DialogAction(confirm, ClipItColors.Destructive, onConfirm)
+            DialogAction(
+                confirm,
+                if (destructive) ClipItColors.Destructive else ClipItColors.Coral,
+                onConfirm,
+            )
         }
     }
 }

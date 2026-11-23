@@ -41,7 +41,7 @@ graph TD
 1. New clip asks Android for microphone permission and, for device audio, screen capture consent, then starts `CaptureService`.
 2. The service opens a session on `RecorderEngine` and starts the first take. PCM is streamed to a WAV file in the drafts folder.
 3. When the take stops (stop button, floating pill, or the 60 second limit) it becomes a `Draft`.
-4. If the app is showing, Edit clip opens on the draft. Otherwise a "Clip recorded" notification is posted.
+4. If the app is showing, Edit clip opens on the draft. Otherwise a "Clip recorded" notification is posted, and any drafts still waiting open one after another the next time the board is on screen.
 5. Saving moves the WAV to the clips folder and adds a pad. Trim is stored as two times and never changes the file.
 
-With the floating control on, the session stays open after a take so the bubble can start another one. With it off, the session ends with the take.
+The floating control has no switch. It shows whenever a capture session is open and the app is not in front, provided the user has allowed drawing over other apps. A take stopped from it leaves the session open, so the bubble can start another one. A take stopped inside the app ends the session, and so does returning to the app with no take running.

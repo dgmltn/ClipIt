@@ -2,6 +2,7 @@ package com.dgmltn.clipit.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -26,8 +27,10 @@ import com.dgmltn.clipit.editor.EditClipScreen
 import com.dgmltn.clipit.editor.EditTarget
 import com.dgmltn.clipit.recorder.NewClipScreen
 import com.dgmltn.clipit.recorder.RecordingScreen
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -113,8 +116,9 @@ private fun TrackVisibility(visibility: AppVisibility = koinInject()) {
 }
 
 /**
- * Opens Edit clip for a take as soon as there is one to show: a take that just ended while the
- * app is in front, one picked from its notification, or one left unsaved by an earlier run.
+ * Opens Edit clip for a take as soon as there is one to show: a take that just ended while the app
+ * is in front, one picked from its notification, or one still waiting unsaved. A take that is still
+ * running gets the Recording screen instead.
  */
 @Composable
 private fun OpenFinishedTakes(
@@ -125,15 +129,44 @@ private fun OpenFinishedTakes(
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(backStack, lifecycleOwner) {
-        val idle = recorder.state.value !is RecorderState.Recording && backStack.size == 1
-        if (idle && inbox.pending.value == null) {
-            drafts.observeDrafts().first().firstOrNull()?.let {
-                backStack.showOnBoard(EditDraftKey(it.id.value))
-            }
-        }
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             launch {
                 recorder.finishedTakes.collect { backStack.showOnBoard(EditDraftKey(it.id.value)) }
+            }
+            // Takes made from the floating control wait as drafts. Whenever the board is showing
+            // and nothing is recording, the oldest one opens, so they are worked through in order.
+            launch {
+                combine(
+                        drafts.observeDrafts(),
+                        recorder.state.map { it is RecorderState.Recording }.distinctUntilChanged(),
+                        snapshotFlow { backStack.lastOrNull() == BoardKey },
+                    ) { waiting, recording, onBoard ->
+                        waiting.lastOrNull().takeIf { onBoard && !recording }
+                    }
+                    .filterNotNull()
+                    .collect { draft ->
+                        // The list can lag a moment behind a draft that was just saved or thrown
+                        // away, so the draft is looked up again before it is opened.
+                        val waiting = drafts.draft(draft.id) != null
+                        if (
+                            waiting &&
+                                inbox.pending.value == null &&
+                                backStack.lastOrNull() == BoardKey
+                        ) {
+                            backStack.showOnBoard(EditDraftKey(draft.id.value))
+                        }
+                    }
+            }
+            // A take started from the floating control is still running when the app comes back.
+            launch {
+                recorder.state
+                    .map { it is RecorderState.Recording }
+                    .distinctUntilChanged()
+                    .collect { recording ->
+                        if (recording && backStack.lastOrNull() != RecordingKey) {
+                            backStack.showOnBoard(RecordingKey)
+                        }
+                    }
             }
             inbox.pending.filterNotNull().collect { id ->
                 inbox.pending.value = null

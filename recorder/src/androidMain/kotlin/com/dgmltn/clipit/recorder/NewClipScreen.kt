@@ -3,9 +3,11 @@ package com.dgmltn.clipit.recorder
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -25,7 +27,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -36,7 +41,7 @@ import com.dgmltn.clipit.design.ClipItColors
 import com.dgmltn.clipit.design.ClipItIcon
 import com.dgmltn.clipit.design.ClipItPreview
 import com.dgmltn.clipit.design.ClipItTheme
-import com.dgmltn.clipit.design.FloatingControlRow
+import com.dgmltn.clipit.design.ConfirmDialog
 import com.dgmltn.clipit.design.PillButton
 import com.dgmltn.clipit.design.PillButtonStyle
 import com.dgmltn.clipit.design.ScreenHeader
@@ -73,28 +78,62 @@ fun NewClipScreen(
             CaptureSource.Mic -> begin(consent = null)
         }
     }
+    var offeringFloatingControl by rememberSaveable { mutableStateOf(false) }
+    val overlaySettings =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            open()
+        }
+    /** Asks once for the floating control, then goes on to the capture whatever the answer. */
+    fun offerFloatingControlThenOpen() {
+        if (state.floatingControlOffered || Settings.canDrawOverlays(context)) {
+            open()
+        } else {
+            offeringFloatingControl = true
+        }
+    }
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            if (context.canRecordAudio()) open()
+            if (context.canRecordAudio()) offerFloatingControlThenOpen()
         }
 
     NewClipContent(
-        state =
-            state.copy(
-                floatingControl = state.floatingControl && Settings.canDrawOverlays(context)
-            ),
+        state = state,
         onBack = onBack,
         onSourceChange = viewModel::onSourceChange,
-        onFloatingControlChange = rememberFloatingControlToggle(viewModel::onFloatingControlChange),
         onStartCapture = {
-            when {
-                viewModel.startInOpenSession(state.source) -> onStart()
-                context.canRecordAudio() -> open()
-                else -> permissions.launch(RecordingPermissions)
-            }
+            if (context.canRecordAudio()) offerFloatingControlThenOpen()
+            else permissions.launch(RecordingPermissions)
         },
         modifier = modifier,
     )
+    if (offeringFloatingControl) {
+        fun answered() {
+            offeringFloatingControl = false
+            viewModel.onFloatingControlOffered()
+        }
+        ConfirmDialog(
+            title = "Stop from any app?",
+            body =
+                "ClipIt can show a small stop button over other apps while it records. " +
+                    "Android needs your permission for that.",
+            dismiss = "Not now",
+            confirm = "Allow",
+            onDismiss = {
+                answered()
+                open()
+            },
+            onConfirm = {
+                answered()
+                overlaySettings.launch(
+                    Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:${context.packageName}"),
+                    )
+                )
+            },
+            destructive = false,
+        )
+    }
 }
 
 private val RecordingPermissions =
@@ -124,7 +163,6 @@ fun NewClipContent(
     state: NewClipUiState,
     onBack: () -> Unit,
     onSourceChange: (CaptureSource) -> Unit,
-    onFloatingControlChange: (Boolean) -> Unit,
     onStartCapture: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -168,30 +206,29 @@ fun NewClipContent(
                         onSelect = { onSourceChange(CaptureSource.Mic) },
                     )
                 }
-                Text(
-                    "Android will ask permission to capture audio from other apps. Some apps block it.",
-                    modifier = Modifier.padding(start = 8.dp, top = 8.dp, end = 8.dp),
-                    style = ClipItTheme.typography.caption,
-                    color = ClipItColors.TextMuted,
-                )
+                if (state.source == CaptureSource.Device) {
+                    Text(
+                        "Android will ask permission to capture audio from other apps. Some apps block it.",
+                        modifier = Modifier.padding(start = 8.dp, top = 8.dp, end = 8.dp),
+                        style = ClipItTheme.typography.caption,
+                        color = ClipItColors.TextMuted,
+                    )
+                }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                FloatingControlRow(state.floatingControl, onFloatingControlChange)
-                PillButton(
-                    text = "Start capture",
-                    onClick = onStartCapture,
-                    modifier = Modifier.fillMaxWidth(),
-                    style = PillButtonStyle.Record,
-                    leading = {
-                        Box(
-                            modifier =
-                                Modifier.size(14.dp)
-                                    .clip(CircleShape)
-                                    .background(ClipItColors.Background)
-                        )
-                    },
-                )
-            }
+            PillButton(
+                text = "Start capture",
+                onClick = onStartCapture,
+                modifier = Modifier.fillMaxWidth(),
+                style = PillButtonStyle.Record,
+                leading = {
+                    Box(
+                        modifier =
+                            Modifier.size(14.dp)
+                                .clip(CircleShape)
+                                .background(ClipItColors.Background)
+                    )
+                },
+            )
         }
     }
 }
@@ -201,10 +238,9 @@ fun NewClipContent(
 private fun Preview_NewClipContent_DeviceAudio() {
     ClipItPreview(padding = 0.dp) {
         NewClipContent(
-            state = NewClipUiState(CaptureSource.Device, floatingControl = true),
+            state = NewClipUiState(CaptureSource.Device),
             onBack = {},
             onSourceChange = {},
-            onFloatingControlChange = {},
             onStartCapture = {},
         )
     }
@@ -215,10 +251,9 @@ private fun Preview_NewClipContent_DeviceAudio() {
 private fun Preview_NewClipContent_Microphone() {
     ClipItPreview(padding = 0.dp) {
         NewClipContent(
-            state = NewClipUiState(CaptureSource.Mic, floatingControl = false),
+            state = NewClipUiState(CaptureSource.Mic),
             onBack = {},
             onSourceChange = {},
-            onFloatingControlChange = {},
             onStartCapture = {},
         )
     }

@@ -89,12 +89,13 @@ interface AudioLibrary {
 
 interface RecorderSettings {
     val lastSource: Flow<CaptureSource>
-    val floatingControl: Flow<Boolean>
+    /** Whether the user has been asked, once, to allow the floating control over other apps. */
+    val floatingControlOffered: Flow<Boolean>
     val floatingControlPosition: Flow<OverlayPosition?>
 
     suspend fun setLastSource(source: CaptureSource)
 
-    suspend fun setFloatingControl(enabled: Boolean)
+    suspend fun setFloatingControlOffered()
 
     suspend fun setFloatingControlPosition(position: OverlayPosition)
 }

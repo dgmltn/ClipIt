@@ -279,4 +279,5 @@ Do not draw a fake status bar or gesture pill. Respect system insets.
 - Maximum take length: 60 seconds. Recording stops itself there.
 - Default names: "Clip 1", "Clip 2", counting on from the highest number on the board.
 - Pad reorder: long-press and drag in edit mode.
+- Floating control switch (changed 2026-11-22): removed. The control appears on its own whenever a capture is running and ClipIt is not in front, for device audio and microphone alike. The screens above still describe the old switch row.
 - Out of scope for v1: rolling "save the last 30 seconds" buffer, mixing device audio and mic, iOS.

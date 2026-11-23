@@ -70,7 +70,11 @@ class CaptureService : Service() {
                         engine.endSession()
                         stop()
                     }
-            ActionEnd -> engine.endSession()
+            // Ends the take if one is running, which without the floating control ends the
+            // session too; otherwise closes the idle session.
+            ActionEnd ->
+                if (engine.state.value is RecorderState.Recording) engine.stopClip()
+                else engine.endSession()
         }
         return START_NOT_STICKY
     }
@@ -106,17 +110,20 @@ class CaptureService : Service() {
 
     /** Over other apps only: inside the app the screens have their own controls. */
     private suspend fun showFloatingControlWhenUseful() {
-        combine(engine.state, settings.floatingControl, visibility.visible) { state, enabled, visible ->
-                state !is RecorderState.Inactive && enabled && !visible && Settings.canDrawOverlays(this)
+        combine(engine.state, visibility.visible) { state, visible ->
+                state !is RecorderState.Inactive && !visible && Settings.canDrawOverlays(this)
             }
             .distinctUntilChanged()
             .collect { useful -> if (useful) floatingControl.show() else floatingControl.hide() }
     }
 
-    /** Without the floating control nothing can start another clip, so an idle session ends. */
+    /**
+     * A session with no take running is only worth keeping while the floating control is up to
+     * start the next one. Back in the app, or without the control, it ends.
+     */
     private suspend fun endSessionNobodyCanUse() {
-        combine(engine.state, settings.floatingControl) { state, enabled ->
-                state is RecorderState.Ready && !enabled
+        combine(engine.state, visibility.visible) { state, visible ->
+                state is RecorderState.Ready && (visible || !Settings.canDrawOverlays(this))
             }
             .first { it }
         engine.endSession()
@@ -173,7 +180,7 @@ class CaptureService : Service() {
             .addAction(
                 Notification.Action.Builder(
                         null,
-                        getString(R.string.recorder_end_session),
+                        getString(R.string.recorder_stop),
                         PendingIntent.getService(
                             this,
                             0,

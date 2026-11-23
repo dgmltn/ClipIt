@@ -1,6 +1,5 @@
 package com.dgmltn.clipit.recorder
 
-import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -34,7 +32,6 @@ import com.dgmltn.clipit.design.ClipItColors
 import com.dgmltn.clipit.design.ClipItIcon
 import com.dgmltn.clipit.design.ClipItPreview
 import com.dgmltn.clipit.design.ClipItTheme
-import com.dgmltn.clipit.design.FloatingControlRow
 import com.dgmltn.clipit.design.ScreenHeader
 import com.dgmltn.clipit.domain.CaptureSource
 import com.dgmltn.clipit.domain.formatClockTenths
@@ -43,7 +40,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * The take in progress. [onClose] returns to the board, which is also what happens when the take
- * ends: a take that was kept is then opened for editing from there.
+ * ends: a take that was kept is then opened for editing from there. Leaving the screen any other
+ * way throws the take away.
  */
 @Composable
 fun RecordingScreen(
@@ -52,21 +50,16 @@ fun RecordingScreen(
     viewModel: RecordingViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val currentOnClose by rememberUpdatedState(onClose)
     LaunchedEffect(state.recording) { if (!state.recording) currentOnClose() }
     val leave = {
-        viewModel.onLeave()
+        viewModel.onDiscard()
         onClose()
     }
     BackHandler(onBack = leave)
     RecordingContent(
-        state =
-            state.copy(
-                floatingControl = state.floatingControl && Settings.canDrawOverlays(context)
-            ),
+        state = state,
         onBack = leave,
-        onFloatingControlChange = rememberFloatingControlToggle(viewModel::onFloatingControlChange),
         onDiscard = viewModel::onDiscard,
         onStop = viewModel::onStop,
         modifier = modifier,
@@ -77,7 +70,6 @@ fun RecordingScreen(
 fun RecordingContent(
     state: RecordingUiState,
     onBack: () -> Unit,
-    onFloatingControlChange: (Boolean) -> Unit,
     onDiscard: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
@@ -123,50 +115,47 @@ fun RecordingContent(
                 // Gives up height first when the screen is short.
                 LevelMeter(state.levels, modifier = Modifier.weight(1f, fill = false).height(160.dp))
             }
-            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                FloatingControlRow(state.floatingControl, onFloatingControlChange)
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier =
+                        Modifier.size(56.dp)
+                            .clip(CircleShape)
+                            .background(ClipItColors.Surface)
+                            .clickable(
+                                onClickLabel = "Discard recording",
+                                role = Role.Button,
+                                onClick = onDiscard,
+                            ),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        modifier =
-                            Modifier.size(56.dp)
-                                .clip(CircleShape)
-                                .background(ClipItColors.Surface)
-                                .clickable(
-                                    onClickLabel = "Discard recording",
-                                    role = Role.Button,
-                                    onClick = onDiscard,
-                                ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ClipItIcon.Close(
-                            contentDescription = "Discard recording",
-                            tint = ClipItColors.Text,
-                        )
-                    }
-                    Box(
-                        modifier =
-                            Modifier.size(88.dp)
-                                .clip(CircleShape)
-                                .background(ClipItColors.Coral)
-                                .clickable(
-                                    onClickLabel = "Stop and edit clip",
-                                    role = Role.Button,
-                                    onClick = onStop,
-                                ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ClipItIcon.Stop(
-                            modifier = Modifier.size(32.dp),
-                            contentDescription = "Stop and edit clip",
-                            tint = ClipItColors.Background,
-                        )
-                    }
-                    Spacer(Modifier.size(56.dp))
+                    ClipItIcon.Close(
+                        contentDescription = "Discard recording",
+                        tint = ClipItColors.Text,
+                    )
                 }
+                Box(
+                    modifier =
+                        Modifier.size(88.dp)
+                            .clip(CircleShape)
+                            .background(ClipItColors.Coral)
+                            .clickable(
+                                onClickLabel = "Stop and edit clip",
+                                role = Role.Button,
+                                onClick = onStop,
+                            ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ClipItIcon.Stop(
+                        modifier = Modifier.size(32.dp),
+                        contentDescription = "Stop and edit clip",
+                        tint = ClipItColors.Background,
+                    )
+                }
+                Spacer(Modifier.size(56.dp))
             }
         }
     }
@@ -181,10 +170,8 @@ private fun Preview_RecordingContent_DeviceAudio() {
                 RecordingUiState(
                     source = CaptureSource.Device,
                     elapsed = 7_400.milliseconds,
-                    floatingControl = true,
                 ),
             onBack = {},
-            onFloatingControlChange = {},
             onDiscard = {},
             onStop = {},
         )
@@ -198,7 +185,6 @@ private fun Preview_RecordingContent_Microphone() {
         RecordingContent(
             state = RecordingUiState(source = CaptureSource.Mic, elapsed = 61_000.milliseconds),
             onBack = {},
-            onFloatingControlChange = {},
             onDiscard = {},
             onStop = {},
         )
