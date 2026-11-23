@@ -8,8 +8,10 @@ import com.dgmltn.clipit.domain.ClipRepository
 import com.dgmltn.clipit.domain.DraftRepository
 import com.dgmltn.clipit.domain.RecorderSettings
 import kotlin.time.Clock
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.SupervisorJob
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -27,9 +29,17 @@ fun dataModule(platform: DataPlatform): Module = module {
     single<AudioLibrary> { OkioAudioLibrary(get(), Dispatchers.IO) }
     single<ClipRepository> { RoomClipRepository(get(), get(), get(), get(), get()) }
     single<DraftRepository> { RoomDraftRepository(get(), get(), get()) }
-    single<RecorderSettings> {
-        DataStoreRecorderSettings(
-            PreferenceDataStoreFactory.createWithPath { platform.settingsFile }
+    single { PreferenceDataStoreFactory.createWithPath { platform.settingsFile } }
+    single<RecorderSettings> { DataStoreRecorderSettings(get()) }
+    single { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+    single {
+        StarterClips(
+            sounds = platform.starterSounds,
+            open = platform.openStarterSound,
+            clips = get(),
+            files = get(),
+            store = get(),
+            clock = get(),
         )
     }
 }

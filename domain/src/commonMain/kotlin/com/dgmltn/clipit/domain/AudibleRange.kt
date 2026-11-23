@@ -8,13 +8,13 @@ import kotlin.time.Duration.Companion.milliseconds
 val SilenceLeadIn: Duration = 30.milliseconds
 
 /** Kept after the last sound, so a decaying tail is not cut short. */
-val SilenceTail: Duration = 80.milliseconds
+val SilenceTail: Duration = 150.milliseconds
 
 /** Below this (about -40 dBFS) nothing counts as sound, however quiet the recording. */
 private const val NoiseFloor = 328
 
 /** A sample this far below the recording's loudest one is background, not the sound itself. */
-private const val RelativeFloor = 0.05f
+private const val RelativeFloor = 0.02f
 
 /**
  * The part of the recording that has sound in it, with [SilenceLeadIn] and [SilenceTail] left

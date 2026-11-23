@@ -7,7 +7,7 @@ import com.dgmltn.clipit.domain.ClipId
 import com.dgmltn.clipit.domain.ClipRepository
 import com.dgmltn.clipit.domain.Playback
 import com.dgmltn.clipit.domain.SoundPlayer
-import com.dgmltn.clipit.domain.formatClock
+import com.dgmltn.clipit.domain.formatPadLength
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -94,6 +94,6 @@ private fun Clip.toPad(playback: Playback?): PadUi =
         id = id,
         name = name,
         colorIndex = colorIndex,
-        length = trim.length.formatClock(),
+        length = trim.length.formatPadLength(),
         playback = playback,
     )

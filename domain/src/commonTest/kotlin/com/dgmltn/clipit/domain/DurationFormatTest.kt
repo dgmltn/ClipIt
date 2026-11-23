@@ -27,4 +27,12 @@ class DurationFormatTest {
         assertEquals("0.1 s", 160.milliseconds.formatSecondsTenths())
         assertEquals("11.9 s", 11_960.milliseconds.formatSecondsTenths())
     }
+
+    @Test
+    fun aPadLengthIsRoundedAndNeverShowsZero() {
+        assertEquals("0:01", 750.milliseconds.formatPadLength())
+        assertEquals("0:03", 2_800.milliseconds.formatPadLength())
+        assertEquals("0:03", 3_400.milliseconds.formatPadLength())
+        assertEquals("1:00", 59_600.milliseconds.formatPadLength())
+    }
 }
