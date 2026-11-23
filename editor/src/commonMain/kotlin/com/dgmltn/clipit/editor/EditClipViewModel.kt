@@ -79,7 +79,7 @@ class EditClipViewModel(
                         colorIndex = clips.observeClips().first().size % PadColorCount,
                         peaks = peaks.toImmutableList(),
                         duration = draft.duration,
-                        trim = TrimRange.full(draft.duration),
+                        trim = audio.audibleRange(draft.audioPath),
                     )
                 }
             }

@@ -82,6 +82,9 @@ interface AudioLibrary {
     suspend fun audio(audioPath: String): PcmAudio
 
     suspend fun peaks(audioPath: String): List<Float>
+
+    /** The recording without its leading and trailing silence. */
+    suspend fun audibleRange(audioPath: String): TrimRange
 }
 
 interface RecorderSettings {

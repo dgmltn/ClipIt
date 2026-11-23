@@ -86,13 +86,13 @@ class EditClipViewModelTest {
     private fun existing() = editing(EditTarget.Existing(airhorn.id))
 
     @Test
-    fun aNewRecordingStartsUntrimmedWithTheNextNameAndColor() = runTest {
+    fun aNewRecordingStartsWithItsSilenceTrimmedAndTheNextNameAndColor() = runTest {
         val state = newRecording().state.value
 
         assertTrue(state.isNew)
         assertEquals("Clip 1", state.name)
         assertEquals(1, state.colorIndex)
-        assertEquals(TrimRange.full(6.seconds), state.trim)
+        assertEquals(TrimRange(1.seconds, 5.seconds), state.trim)
     }
 
     @Test
@@ -122,6 +122,15 @@ class EditClipViewModelTest {
     }
 
     @Test
+    fun resetTrimBringsBackTheSilenceThatWasTrimmedAutomatically() = runTest {
+        val viewModel = newRecording()
+
+        viewModel.onResetTrim()
+
+        assertEquals(TrimRange.full(6.seconds), viewModel.state.value.trim)
+    }
+
+    @Test
     fun resetTrimRestoresTheWholeRecording() = runTest {
         val viewModel = existing()
 
@@ -148,6 +157,7 @@ class EditClipViewModelTest {
         viewModel.onNameChange("  Rimshot ")
         viewModel.onColorChange(4)
         viewModel.onTrimEndChange(2.seconds)
+        viewModel.onTrimStartChange(Duration.ZERO)
 
         viewModel.onSave()
         viewModel.finished.first()
@@ -285,6 +295,9 @@ private object FakeAudio : AudioLibrary {
         PcmAudio(AudioFormat(sampleRate = 44_100, channels = 2), ShortArray(0))
 
     override suspend fun peaks(audioPath: String): List<Float> = listOf(0.25f, 0.5f)
+
+    override suspend fun audibleRange(audioPath: String): TrimRange =
+        TrimRange(1.seconds, 5.seconds)
 }
 
 private class FakePlayer : SoundPlayer {
