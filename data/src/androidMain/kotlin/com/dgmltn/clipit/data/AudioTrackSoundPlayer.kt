@@ -10,11 +10,13 @@ import com.dgmltn.clipit.domain.PcmAudio
 import com.dgmltn.clipit.domain.Playback
 import com.dgmltn.clipit.domain.SoundPlayer
 import com.dgmltn.clipit.domain.TrimRange
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -36,6 +38,7 @@ class AudioTrackSoundPlayer(
 ) : SoundPlayer {
     private val mutablePlaying = MutableStateFlow<PersistentMap<ClipId, Playback>>(persistentMapOf())
     private val jobs = mutableMapOf<ClipId, Job>()
+    private val loops = mutableMapOf<ClipId, CompletableDeferred<Unit>>()
     private val cache =
         object : LruCache<String, PcmAudio>(CachedSamples) {
             override fun sizeOf(
@@ -50,38 +53,57 @@ class AudioTrackSoundPlayer(
         id: ClipId,
         audioPath: String,
         trim: TrimRange,
+        loop: Boolean,
     ) {
         stop(id)
+        val loopEnded = CompletableDeferred<Unit>()
+        loops[id] = loopEnded
         jobs[id] = scope.launch {
             val pcm = cache[audioPath] ?: audio.audio(audioPath).also { cache.put(audioPath, it) }
             val from = pcm.frameAt(trim.start)
             val frames = pcm.frameAt(trim.end) - from
             if (frames <= 0) return@launch
             val track = staticTrack(pcm, from, frames)
-            val playback =
-                Playback(
-                    startedAt = TimeSource.Monotonic.markNow(),
-                    length = (frames.toDouble() / pcm.format.sampleRate).seconds,
-                )
-            try {
-                track.play()
+            val length = (frames.toDouble() / pcm.format.sampleRate).seconds
+            var shown: Playback? = null
+            fun show(playback: Playback) {
+                shown = playback
                 mutablePlaying.update { it.put(id, playback) }
-                delay(playback.length)
+            }
+            try {
+                if (loop) track.setLoopPoints(0, frames, -1)
+                track.play()
+                show(Playback(TimeSource.Monotonic.markNow(), length, looping = loop))
+                if (loop) {
+                    loopEnded.await()
+                    // The track keeps looping; it is released when this pass reaches its end.
+                    val position = shown?.position() ?: Duration.ZERO
+                    show(Playback(TimeSource.Monotonic.markNow() - position, length))
+                    delay(length - position)
+                } else {
+                    delay(length)
+                }
             } finally {
                 track.release()
                 // A restart of the same sound has already put its own playback in place.
-                mutablePlaying.update { if (it[id] === playback) it.remove(id) else it }
+                mutablePlaying.update { if (it[id] === shown) it.remove(id) else it }
             }
         }
     }
 
+    override fun endLoop(id: ClipId) {
+        loops[id]?.complete(Unit)
+    }
+
     override fun stop(id: ClipId) {
+        loops.remove(id)
         jobs.remove(id)?.cancel()
     }
 
     override fun stopAll() {
         jobs.values.forEach(Job::cancel)
         jobs.clear()
+        loops.clear()
     }
 
     private fun staticTrack(

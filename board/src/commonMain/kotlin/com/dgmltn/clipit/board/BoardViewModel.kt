@@ -46,15 +46,35 @@ class BoardViewModel(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), BoardUiState())
 
-    /** Plays the pad, or stops it if it is playing. In edit mode, opens its actions instead. */
+    /**
+     * Plays the pad in place of whatever was playing, or stops it if it is the one playing. In edit
+     * mode, opens its actions instead.
+     */
     fun onPadClick(id: ClipId) {
         if (editing) {
             selection.update { it.copy(selected = id) }
             return
         }
+        if (id in player.playing.value) player.stop(id) else play(id, loop = false)
+    }
+
+    /** A pad that is held down loops until it is let go. */
+    fun onPadHold(id: ClipId) {
+        if (!editing) play(id, loop = true)
+    }
+
+    /** Letting go ends the loop: the sound plays out and stops. */
+    fun onPadRelease(id: ClipId) {
+        player.endLoop(id)
+    }
+
+    private fun play(
+        id: ClipId,
+        loop: Boolean,
+    ) {
         val clip = board.firstOrNull { it.id == id } ?: return
-        if (id in player.playing.value) player.stop(id)
-        else player.play(id, clip.audioPath, clip.trim)
+        player.stopAll()
+        player.play(id, clip.audioPath, clip.trim, loop)
     }
 
     fun onDismissActions() {

@@ -1,8 +1,11 @@
 package com.dgmltn.clipit.board
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -42,7 +46,11 @@ import kotlin.time.TimeSource
 internal val PadShape = RoundedCornerShape(28.dp)
 internal val PadHeight = 150.dp
 
-/** One clip on the board. [highlighted] draws the ring a playing or selected pad wears. */
+/**
+ * One clip on the board. [highlighted] draws the ring a playing or selected pad wears, and while
+ * the clip plays the pad fills with a darker shade from left to right. Outside edit mode, holding
+ * the pad calls [onHold], and [onRelease] follows when the finger lifts.
+ */
 @Composable
 fun Pad(
     name: String,
@@ -52,9 +60,15 @@ fun Pad(
     editing: Boolean,
     highlighted: Boolean,
     onClick: () -> Unit,
+    onHold: () -> Unit,
+    onRelease: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val playing = playback != null
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
+    val currentOnRelease by rememberUpdatedState(onRelease)
+    LaunchedEffect(pressed) { if (!pressed) currentOnRelease() }
     Box(
         modifier =
             modifier
@@ -62,13 +76,19 @@ fun Pad(
                 .height(PadHeight)
                 .clip(PadShape)
                 .background(ClipItColors.pad(colorIndex))
+                .playbackFill(playback)
                 .then(
                     if (highlighted) Modifier.border(3.dp, ClipItColors.OnPad, PadShape)
                     else Modifier
                 )
-                .clickable(
+                .combinedClickable(
+                    interactionSource = interactions,
+                    indication = LocalIndication.current,
                     onClickLabel = if (editing) "Edit $name" else "Play $name",
+                    onLongClickLabel = if (editing) null else "Loop $name",
                     role = Role.Button,
+                    // In edit mode a long press picks the pad up instead.
+                    onLongClick = if (editing) null else onHold,
                     onClick = onClick,
                 )
     ) {
@@ -97,9 +117,6 @@ fun Pad(
                     color = ClipItColors.OnPad.copy(alpha = 0.72f),
                 )
             }
-        }
-        if (playback != null) {
-            PlaybackBar(playback, modifier = Modifier.align(Alignment.BottomStart))
         }
     }
 }
@@ -131,23 +148,16 @@ private fun EditBadge(modifier: Modifier = Modifier) {
     }
 }
 
-/** Grows along the pad's bottom edge as the sound plays. */
+/** Darkens the pad from its left edge as far as the sound has played. */
 @Composable
-private fun PlaybackBar(
-    playback: Playback,
-    modifier: Modifier = Modifier,
-) {
+private fun Modifier.playbackFill(playback: Playback?): Modifier {
+    if (playback == null) return this
     var progress by remember(playback) { mutableFloatStateOf(playback.progress()) }
     LaunchedEffect(playback) {
-        while (progress < 1f) withFrameNanos { progress = playback.progress() }
+        while (playback.looping || progress < 1f) withFrameNanos { progress = playback.progress() }
     }
-    val color = ClipItColors.OnPad.copy(alpha = 0.35f)
-    Box(
-        modifier =
-            modifier.fillMaxWidth().height(6.dp).drawBehind {
-                drawRect(color, size = Size(size.width * progress, size.height))
-            }
-    )
+    val shade = ClipItColors.OnPad.copy(alpha = 0.16f)
+    return drawBehind { drawRect(shade, size = Size(size.width * progress, size.height)) }
 }
 
 @Preview
@@ -162,6 +172,8 @@ private fun Preview_Pad_Idle() {
             editing = false,
             highlighted = false,
             onClick = {},
+            onHold = {},
+            onRelease = {},
             modifier = Modifier.width(173.dp),
         )
     }
@@ -179,6 +191,8 @@ private fun Preview_Pad_Playing() {
             editing = false,
             highlighted = true,
             onClick = {},
+            onHold = {},
+            onRelease = {},
             modifier = Modifier.width(173.dp),
         )
     }
@@ -196,6 +210,8 @@ private fun Preview_Pad_Editing() {
             editing = true,
             highlighted = false,
             onClick = {},
+            onHold = {},
+            onRelease = {},
             modifier = Modifier.width(173.dp),
         )
     }

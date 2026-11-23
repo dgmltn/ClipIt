@@ -53,6 +53,8 @@ fun PadGrid(
     editing: Boolean,
     dimmedExcept: ClipId?,
     onPadClick: (ClipId) -> Unit,
+    onPadHold: (ClipId) -> Unit,
+    onPadRelease: (ClipId) -> Unit,
     onMove: (id: ClipId, toIndex: Int) -> Unit,
     onNewClip: () -> Unit,
     contentPadding: PaddingValues,
@@ -92,6 +94,8 @@ fun PadGrid(
                 editing = editing,
                 highlighted = pad.playback != null || dimmedExcept == pad.id || lifted,
                 onClick = { onPadClick(pad.id) },
+                onHold = { onPadHold(pad.id) },
+                onRelease = { onPadRelease(pad.id) },
                 modifier =
                     if (lifted) {
                         Modifier.zIndex(1f).graphicsLayer {
@@ -256,6 +260,8 @@ private fun Preview_PadGrid_Board() {
             editing = false,
             dimmedExcept = null,
             onPadClick = {},
+            onPadHold = {},
+            onPadRelease = {},
             onMove = { _, _ -> },
             onNewClip = {},
             contentPadding = PaddingValues(16.dp),
@@ -272,6 +278,8 @@ private fun Preview_PadGrid_EditingWithSelection() {
             editing = true,
             dimmedExcept = ClipId("1"),
             onPadClick = {},
+            onPadHold = {},
+            onPadRelease = {},
             onMove = { _, _ -> },
             onNewClip = {},
             contentPadding = PaddingValues(16.dp),
