@@ -7,17 +7,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,9 +32,10 @@ import com.dgmltn.clipit.design.ClipItColors
 import com.dgmltn.clipit.design.ClipItIcon
 import com.dgmltn.clipit.design.ClipItPreview
 import com.dgmltn.clipit.design.ClipItTheme
+import com.dgmltn.clipit.design.ClipItTopBar
 import com.dgmltn.clipit.design.ConfirmDialog
 import com.dgmltn.clipit.design.PillButton
-import com.dgmltn.clipit.design.ScreenTitle
+import com.dgmltn.clipit.design.TopBarHeight
 import com.dgmltn.clipit.domain.ClipId
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -96,36 +93,36 @@ fun BoardContent(
 ) {
     val selected = state.selected
     Box(modifier = modifier.fillMaxSize().background(ClipItColors.Background)) {
-        Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
-            BoardHeader(
-                editing = editing,
-                onToggleEditing = onToggleEditing,
-                modifier =
-                    Modifier.drawWithContent {
-                        drawContent()
-                        if (selected != null) drawRect(ClipItColors.Scrim)
-                    },
-            )
-            val navigationBar = WindowInsets.navigationBars.asPaddingValues()
-            PadGrid(
-                pads = state.pads,
-                editing = editing,
-                dimmedExcept = selected?.id,
-                onPadClick = onPadClick,
-                onPadHold = onPadHold,
-                onPadRelease = onPadRelease,
-                onMove = onMove,
-                onNewClip = onNewClip,
-                contentPadding =
-                    PaddingValues(
-                        start = 16.dp,
-                        top = 8.dp,
-                        end = 16.dp,
-                        bottom = 16.dp + navigationBar.calculateBottomPadding(),
-                    ),
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+        // The grid runs the full height of the screen, so pads show through the bar as they
+        // scroll under it.
+        val bars = WindowInsets.systemBars.asPaddingValues()
+        PadGrid(
+            pads = state.pads,
+            editing = editing,
+            dimmedExcept = selected?.id,
+            onPadClick = onPadClick,
+            onPadHold = onPadHold,
+            onPadRelease = onPadRelease,
+            onMove = onMove,
+            onNewClip = onNewClip,
+            contentPadding =
+                PaddingValues(
+                    start = 16.dp,
+                    top = bars.calculateTopPadding() + TopBarHeight + 8.dp,
+                    end = 16.dp,
+                    bottom = 16.dp + bars.calculateBottomPadding(),
+                ),
+            modifier = Modifier.fillMaxSize(),
+        )
+        BoardHeader(
+            editing = editing,
+            onToggleEditing = onToggleEditing,
+            modifier =
+                Modifier.drawWithContent {
+                    drawContent()
+                    if (selected != null) drawRect(ClipItColors.Scrim)
+                },
+        )
         if (state.loaded && state.pads.isEmpty() && !editing) {
             Text(
                 "Tap the pencil to record your first clip.",
@@ -186,14 +183,7 @@ private fun BoardHeader(
     onToggleEditing: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(start = 24.dp, top = 28.dp, end = 16.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ScreenTitle(if (editing) "Edit board" else "ClipIt", modifier = Modifier.weight(1f))
+    ClipItTopBar(title = if (editing) "Edit board" else "ClipIt", modifier = modifier) {
         if (editing) {
             PillButton(
                 text = "Done",
