@@ -54,3 +54,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the module layout and how a clip is m
 
 The seven starter sounds are CC0 recordings. Their sources are listed in
 [data/STARTER_SOUNDS.md](data/STARTER_SOUNDS.md).
+
+## License
+
+ClipIt is open source under the [Apache License 2.0](LICENSE).
