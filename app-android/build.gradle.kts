@@ -13,8 +13,23 @@ android {
         applicationId = "com.dgmltn.clipit"
         minSdk = providers.gradleProperty("clipit.minSdk").get().toInt()
         targetSdk = providers.gradleProperty("clipit.targetSdk").get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = providers.gradleProperty("clipit.versionCode").get().toInt()
+        versionName = providers.gradleProperty("clipit.versionName").get()
+    }
+
+    // Release signing comes from the environment, which only the release workflow sets. Without
+    // it, release builds come out unsigned.
+    val keystore = providers.environmentVariable("ANDROID_KEYSTORE_FILE").orNull
+    if (keystore != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").get()
+            }
+        }
+        buildTypes { getByName("release") { signingConfig = signingConfigs.getByName("release") } }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

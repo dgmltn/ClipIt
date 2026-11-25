@@ -12,3 +12,5 @@ hs_err_pid*.log
 !.claude/settings.json
 !.claude/hooks/
 .superpowers/
+*.jks
+*.keystore
