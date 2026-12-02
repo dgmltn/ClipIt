@@ -68,7 +68,7 @@ fun PadActionsSheet(
                     Modifier.size(40.dp).clip(CircleShape).background(ClipItColors.pad(colorIndex))
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(name, style = ClipItTheme.typography.padName, color = ClipItColors.Text)
+                Text(name, style = ClipItTheme.typography.bodyStrong, color = ClipItColors.Text)
                 Text(length, style = ClipItTheme.typography.caption, color = ClipItColors.TextMuted)
             }
         }
@@ -98,7 +98,7 @@ private fun ActionRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon(tint = color)
-        Text(label, style = ClipItTheme.typography.rowTitle, color = color)
+        Text(label, style = ClipItTheme.typography.body, color = color)
     }
 }
 

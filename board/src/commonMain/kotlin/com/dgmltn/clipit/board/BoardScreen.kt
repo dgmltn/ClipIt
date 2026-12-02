@@ -127,7 +127,7 @@ fun BoardContent(
             Text(
                 "Tap the pencil to record your first clip.",
                 modifier = Modifier.align(Alignment.Center).padding(32.dp),
-                style = ClipItTheme.typography.body,
+                style = ClipItTheme.typography.label,
                 color = ClipItColors.TextMuted,
             )
         }
@@ -189,7 +189,7 @@ private fun BoardHeader(
                 text = "Done",
                 onClick = onToggleEditing,
                 modifier = Modifier.size(width = 88.dp, height = 48.dp),
-                textStyle = ClipItTheme.typography.buttonSmall,
+                textStyle = ClipItTheme.typography.labelStrong,
             )
         } else {
             Box(

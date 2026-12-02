@@ -106,7 +106,7 @@ fun Pad(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = name,
-                    style = ClipItTheme.typography.padName,
+                    style = ClipItTheme.typography.bodyStrong,
                     color = ClipItColors.OnPad,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

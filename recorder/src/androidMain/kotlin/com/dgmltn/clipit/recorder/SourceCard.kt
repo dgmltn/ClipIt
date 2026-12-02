@@ -61,10 +61,10 @@ fun SourceCard(
             icon(tint = if (selected) ClipItColors.OnPad else ClipItColors.Text)
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = ClipItTheme.typography.padName, color = ClipItColors.Text)
+            Text(title, style = ClipItTheme.typography.bodyStrong, color = ClipItColors.Text)
             Text(
                 description,
-                style = ClipItTheme.typography.body,
+                style = ClipItTheme.typography.label,
                 color = if (selected) ClipItColors.TextSecondary else ClipItColors.TextMuted,
             )
         }

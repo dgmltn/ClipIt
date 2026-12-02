@@ -27,7 +27,7 @@ fun PillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: PillButtonStyle = PillButtonStyle.Primary,
-    textStyle: TextStyle = ClipItTheme.typography.button,
+    textStyle: TextStyle = ClipItTheme.typography.bodyStrong,
     leading: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Row(

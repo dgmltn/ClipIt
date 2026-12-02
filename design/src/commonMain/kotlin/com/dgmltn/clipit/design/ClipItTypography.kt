@@ -1,5 +1,8 @@
 package com.dgmltn.clipit.design
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -7,6 +10,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.dgmltn.clipit.design.resources.Res
@@ -14,27 +19,29 @@ import com.dgmltn.clipit.design.resources.inter
 import com.dgmltn.clipit.design.resources.space_grotesk
 import org.jetbrains.compose.resources.Font
 
+/**
+ * Every text style in the app. Inter carries the text in Regular and [Emphasis]; Space Grotesk
+ * carries the two headings and the timers. A `Strong` style is its namesake in the emphasis weight.
+ */
 @Immutable
 class ClipItTypography(
+    val display: TextStyle,
     val title: TextStyle,
-    val dialogTitle: TextStyle,
-    val timer: TextStyle,
-    val pillTimer: TextStyle,
-    val padName: TextStyle,
-    val field: TextStyle,
-    val button: TextStyle,
-    val buttonSmall: TextStyle,
-    val rowTitle: TextStyle,
     val body: TextStyle,
     val bodyStrong: TextStyle,
     val label: TextStyle,
+    val labelStrong: TextStyle,
     val caption: TextStyle,
     val captionStrong: TextStyle,
+    val timer: TextStyle,
+    val pillTimer: TextStyle,
 )
 
 val LocalClipItTypography = staticCompositionLocalOf<ClipItTypography> { error("No ClipItTheme") }
 
 private const val TabularNumerals = "tnum"
+
+private val Emphasis = FontWeight.SemiBold
 
 /**
  * Inter is a variable font whose optical size a browser matches to the text size. Compose would use
@@ -70,33 +77,33 @@ private fun spaceGrotesk(weight: FontWeight): FontFamily =
 @Composable
 private fun interStyle(
     size: Int,
-    weight: FontWeight,
-    lineHeight: Int? = null,
+    lineHeight: Int,
+    weight: FontWeight = FontWeight.Normal,
 ): TextStyle =
     TextStyle(
         fontFamily = inter(size, weight),
         fontWeight = weight,
         fontSize = size.sp,
-        lineHeight = (lineHeight ?: (size * 1.4f).toInt()).sp,
+        lineHeight = lineHeight.sp,
     )
 
 @Composable
 internal fun clipItTypography(): ClipItTypography {
-    val grotesk600 = spaceGrotesk(FontWeight.SemiBold)
+    val grotesk600 = spaceGrotesk(Emphasis)
     val grotesk500 = spaceGrotesk(FontWeight.Medium)
     return ClipItTypography(
-        title =
+        display =
             TextStyle(
                 fontFamily = grotesk600,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = Emphasis,
                 fontSize = 32.sp,
                 lineHeight = 40.sp,
                 letterSpacing = (-0.02).em,
             ),
-        dialogTitle =
+        title =
             TextStyle(
                 fontFamily = grotesk600,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = Emphasis,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
                 letterSpacing = (-0.01).em,
@@ -114,20 +121,45 @@ internal fun clipItTypography(): ClipItTypography {
             TextStyle(
                 fontFamily = grotesk500,
                 fontWeight = FontWeight.Medium,
-                fontSize = 18.sp,
+                fontSize = 16.sp,
                 fontFeatureSettings = TabularNumerals,
             ),
-        padName = interStyle(17, FontWeight.SemiBold, lineHeight = 22),
-        field = interStyle(17, FontWeight.Medium),
-        button = interStyle(16, FontWeight.SemiBold),
-        buttonSmall = interStyle(15, FontWeight.SemiBold),
-        rowTitle = interStyle(16, FontWeight.Medium),
-        body = interStyle(14, FontWeight.Normal, lineHeight = 20),
-        bodyStrong =
-            interStyle(14, FontWeight.SemiBold, lineHeight = 20)
+        body = interStyle(16, lineHeight = 24),
+        bodyStrong = interStyle(16, lineHeight = 24, weight = Emphasis),
+        label = interStyle(14, lineHeight = 20),
+        labelStrong =
+            interStyle(14, lineHeight = 20, weight = Emphasis)
                 .copy(fontFeatureSettings = TabularNumerals),
-        label = interStyle(14, FontWeight.Medium),
-        caption = interStyle(13, FontWeight.Normal, lineHeight = 18),
-        captionStrong = interStyle(13, FontWeight.Medium, lineHeight = 18),
+        caption = interStyle(12, lineHeight = 16),
+        captionStrong = interStyle(12, lineHeight = 16, weight = Emphasis),
     )
+}
+
+@Preview
+@Composable
+private fun Preview_TypeRamp() {
+    ClipItPreview {
+        val t = ClipItTheme.typography
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                    "display" to t.display,
+                    "title" to t.title,
+                    "body" to t.body,
+                    "bodyStrong" to t.bodyStrong,
+                    "label" to t.label,
+                    "labelStrong" to t.labelStrong,
+                    "caption" to t.caption,
+                    "captionStrong" to t.captionStrong,
+                    "pillTimer" to t.pillTimer,
+                    "timer" to t.timer,
+                )
+                .forEach { (name, style) ->
+                    Text(
+                        text = "$name · ${style.fontSize.value.toInt()}",
+                        style = style,
+                        color = ClipItColors.Text,
+                    )
+                }
+        }
+    }
 }

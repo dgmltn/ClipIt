@@ -56,7 +56,7 @@ fun ClipItTopBar(
         Text(
             text = title,
             modifier = Modifier.weight(1f).semantics { heading() },
-            style = ClipItTheme.typography.title,
+            style = ClipItTheme.typography.display,
             color = ClipItColors.Text,
             maxLines = 1,
         )

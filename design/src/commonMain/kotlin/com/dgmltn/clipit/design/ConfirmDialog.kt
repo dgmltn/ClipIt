@@ -70,8 +70,8 @@ fun ConfirmDialogContent(
                 .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(title, style = ClipItTheme.typography.dialogTitle, color = ClipItColors.Text)
-        Text(body, style = ClipItTheme.typography.body, color = ClipItColors.TextSecondary)
+        Text(title, style = ClipItTheme.typography.title, color = ClipItColors.Text)
+        Text(body, style = ClipItTheme.typography.label, color = ClipItColors.TextSecondary)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -102,7 +102,7 @@ private fun DialogAction(
                 .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = ClipItTheme.typography.buttonSmall, color = color)
+        Text(label, style = ClipItTheme.typography.labelStrong, color = color)
     }
 }
 

@@ -66,7 +66,7 @@ fun NewClipTile(
         ClipItIcon.Add(tint = ClipItColors.TextMuted)
         Text(
             "New clip",
-            style = ClipItTheme.typography.buttonSmall,
+            style = ClipItTheme.typography.labelStrong,
             color = ClipItColors.TextMuted,
         )
     }

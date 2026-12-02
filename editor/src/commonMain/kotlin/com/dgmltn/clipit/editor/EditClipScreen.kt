@@ -186,7 +186,7 @@ private fun TrimSection(
                     Modifier.clip(RoundedCornerShape(12.dp))
                         .background(ClipItColors.Selected)
                         .padding(horizontal = 12.dp, vertical = 4.dp),
-                style = ClipItTheme.typography.bodyStrong,
+                style = ClipItTheme.typography.labelStrong,
                 color = ClipItColors.Text,
             )
             TrimPoint("Out", state.trim.end)
@@ -201,10 +201,10 @@ private fun TrimPoint(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = ClipItTheme.typography.body, color = ClipItColors.TextMuted)
+        Text(label, style = ClipItTheme.typography.label, color = ClipItColors.TextMuted)
         Text(
             position.formatClockTenths(),
-            style = ClipItTheme.typography.bodyStrong,
+            style = ClipItTheme.typography.labelStrong,
             color = ClipItColors.Text,
         )
     }
@@ -238,7 +238,7 @@ private fun PreviewRow(
             text = "Reset trim",
             onClick = onResetTrim,
             style = PillButtonStyle.Secondary,
-            textStyle = ClipItTheme.typography.label,
+            textStyle = ClipItTheme.typography.labelStrong,
         )
     }
 }
@@ -266,7 +266,7 @@ private fun NameField(
                     .clip(RoundedCornerShape(16.dp))
                     .background(ClipItColors.Surface)
                     .semantics { contentDescription = "Name" },
-            textStyle = ClipItTheme.typography.field.copy(color = ClipItColors.Text),
+            textStyle = ClipItTheme.typography.body.copy(color = ClipItColors.Text),
             singleLine = true,
             keyboardOptions =
                 KeyboardOptions(
@@ -306,10 +306,7 @@ private fun SaveButtons(
                 onClick = onSaveAsNew,
                 modifier = Modifier.fillMaxWidth(),
                 style = PillButtonStyle.Secondary,
-                textStyle =
-                    ClipItTheme.typography.rowTitle.copy(
-                        fontSize = ClipItTheme.typography.buttonSmall.fontSize
-                    ),
+                textStyle = ClipItTheme.typography.labelStrong,
             )
         }
     }
